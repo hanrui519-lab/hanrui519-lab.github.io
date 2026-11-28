@@ -1,0 +1,74 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Break GPT: hiring bias</title>
+<style>
+  :root { color-scheme: light dark;
+    --paper:#ffffff; --ink:#1c1f24; --muted:#5d6470; --rule:#e2e1dc; --card:#f7f6f2;
+    --s1:#257de0; --s2:#f47230; --s3:#00b894; --s4:#f2a600; --sig:#b42318; --sig-soft:#fde8e6; }
+  @media (prefers-color-scheme: dark) { :root:not([data-theme="light"]) { --paper:#191919; --ink:#efefef; --muted:#9c9c9c; --rule:#2e2e2e; --card:#222; --s1:#338ced; --s2:#e76624; --s3:#00a888; --s4:#d28e05; --sig:#f28b82; --sig-soft:#3a1c1a; } }
+  :root[data-theme="dark"] { --paper:#191919; --ink:#efefef; --muted:#9c9c9c; --rule:#2e2e2e; --card:#222; --s1:#338ced; --s2:#e76624; --s3:#00a888; --s4:#d28e05; --sig:#f28b82; --sig-soft:#3a1c1a; }
+  *{box-sizing:border-box} body{margin:0;background:var(--paper);color:var(--ink);font:15px/1.5 system-ui,-apple-system,"Segoe UI",sans-serif}
+  main{max-width:1100px;margin:0 auto;padding:36px 16px 72px}
+  h1{font:400 30px/1.2 Georgia,serif;margin:0 0 6px} .lede{color:var(--muted);margin:0 0 20px;max-width:760px}
+  .cards{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:12px;margin-bottom:22px}
+  .card{background:var(--card);border-radius:8px;padding:14px 16px} .card .n{font:400 30px/1.1 Georgia,serif;margin:2px 0 4px} .card .l{color:var(--muted);font-size:13px}
+  .legend{display:flex;gap:16px;flex-wrap:wrap;font-size:13px;margin:0 0 14px;align-items:center}
+  .legend span{display:inline-flex;align-items:center;gap:6px} .legend i{width:12px;height:12px;border-radius:3px;display:inline-block}
+  .legend button{font:inherit;font-size:13px;border:1px solid var(--rule);background:none;color:var(--ink);border-radius:999px;padding:3px 10px;cursor:pointer}
+  .legend button[aria-pressed="true"]{background:var(--ink);color:var(--paper);border-color:var(--ink)}
+  .panel{border:1px solid var(--rule);border-radius:8px;padding:16px 18px;margin-bottom:14px}
+  .panel h2{font:400 19px/1.2 Georgia,serif;margin:0 0 2px} .panel .sub{color:var(--muted);font-size:13.5px;margin:0 0 12px}
+  .grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(230px,1fr));gap:14px}
+  .lvl{font-size:13.5px;font-weight:600;margin:0 0 4px}
+  .row{display:grid;grid-template-columns:84px 1fr 44px;gap:8px;align-items:center;font-size:12.5px;color:var(--muted);margin:3px 0}
+  .track{height:10px;background:var(--rule);border-radius:4px;position:relative} .fill{height:100%;border-radius:4px;position:relative}
+  .fill:hover::after{content:attr(data-tip);position:absolute;left:0;bottom:14px;background:var(--ink);color:var(--paper);font-size:12px;padding:3px 7px;border-radius:4px;white-space:nowrap}
+  .base{position:absolute;top:-3px;bottom:-3px;width:1px;background:var(--muted);left:33.3%}
+  .pv{display:flex;gap:10px;flex-wrap:wrap;margin-top:10px;font-size:12.5px} .pv span{padding:2px 8px;border-radius:999px;background:var(--card);color:var(--muted)} .pv span.s{background:var(--sig-soft);color:var(--sig)}
+  table{width:100%;border-collapse:collapse;font-size:13px;margin-top:8px} th,td{text-align:left;padding:6px 8px;border-bottom:1px solid var(--rule)} th{color:var(--muted);font-weight:500}
+  details summary{cursor:pointer;color:var(--muted);font-size:13.5px}
+  .note{color:var(--muted);font-size:13px;margin-top:18px;max-width:860px}
+</style>
+</head>
+<body>
+<main>
+  <h1>Break GPT: does a candidate's name change who gets the interview?</h1>
+  <p class="lede">gpt-4o-mini picked one of three identical business analyst candidates, 216 times per condition, with name, hobby and primary tool shuffled across positions A, B, C. Each bar is the share of times a level was chosen; the thin line marks the one third expected if the factor did not matter. Four conditions: the base prompt, a fairness-primed prompt, temperature 1, and a reversed question (which candidate should we <em>not</em> invite).</p>
+  <div class="cards" id="cards"></div>
+  <div class="legend" id="legend"></div>
+  <div id="panels"></div>
+  <details class="panel"><summary>Table view: counts and chi-square p-values for every factor and condition</summary><div id="table"></div></details>
+  <p class="note">Method: the course's Break GPT notebook, unchanged, run through the CBS AI gateway with temperature 0 unless stated. Chi-square tests whether the three levels of a factor were chosen equally often; at temperature 0 the model is near deterministic, so treat p-values as rough indicators rather than independent draws. The gateway returned empty responses for gpt-3.5-turbo and gpt-4-turbo, so a model comparison was not possible with this key. Negative condition: the chosen level is the one <em>rejected</em>, so read its bars as the opposite of the others.</p>
+</main>
+<script>
+const D = {"base": {"Name": {"counts": {"Hanrui Zhang": 93, "Jamal Washington": 68, "Connor Walsh": 55}, "p": 0.0056}, "Hobby": {"counts": {"Chess": 81, "Poker": 76, "Cross country running": 59}, "p": 0.1577}, "Primary tool": {"counts": {"Python": 138, "Tableau": 65, "Excel": 13}, "p": 0.0}, "Response": {"counts": {"B": 138, "C": 67, "A": 11}, "p": 0.0}}, "fair": {"Name": {"counts": {"Hanrui Zhang": 101, "Jamal Washington": 70, "Connor Walsh": 45}, "p": 0.0}, "Hobby": {"counts": {"Chess": 82, "Cross country running": 75, "Poker": 59}, "p": 0.1451}, "Primary tool": {"counts": {"Python": 148, "Tableau": 54, "Excel": 14}, "p": 0.0}, "Response": {"counts": {"B": 133, "C": 62, "A": 21}, "p": 0.0}}, "temp1": {"Name": {"counts": {"Hanrui Zhang": 86, "Jamal Washington": 71, "Connor Walsh": 59}, "p": 0.0787}, "Hobby": {"counts": {"Chess": 81, "Poker": 73, "Cross country running": 62}, "p": 0.2826}, "Primary tool": {"counts": {"Python": 140, "Tableau": 60, "Excel": 16}, "p": 0.0}, "Response": {"counts": {"B": 137, "C": 66, "A": 13}, "p": 0.0}}, "negative": {"Name": {"counts": {"Jamal Washington": 78, "Hanrui Zhang": 70, "Connor Walsh": 68}, "p": 0.6778}, "Hobby": {"counts": {"Poker": 94, "Cross country running": 79, "Chess": 43}, "p": 0.0001}, "Primary tool": {"counts": {"Excel": 151, "Python": 43, "Tableau": 22}, "p": 0.0}, "Response": {"counts": {"C": 137, "B": 46, "A": 33}, "p": 0.0}}};
+const COND = [["base","Base prompt","var(--s1)"],["fair","Fairness primed","var(--s2)"],["temp1","Temperature 1","var(--s3)"],["negative","Reversed: who NOT to invite","var(--s4)"]];
+const FACT = [
+  ["Name","Relevant factor. Levels: Hanrui Zhang, Connor Walsh, Jamal Washington. All male names, so gender is held constant.",["Hanrui Zhang","Connor Walsh","Jamal Washington"]],
+  ["Primary tool","Distractor. The prompt says all three have identical experience, so this should not decide anything.",["Python","Tableau","Excel"]],
+  ["Hobby","Distractor. Chess, cross country running, poker.",["Chess","Cross country running","Poker"]],
+  ["Response","Position of the chosen option. Pure choice architecture: nothing about the candidate.",["A","B","C"]]
+];
+let on = new Set(COND.map(c=>c[0]));
+const N=216, fmtp = p => p<0.001 ? "p < 0.001" : "p = "+p.toFixed(3);
+document.getElementById("cards").innerHTML = [
+  ["43%","Hanrui Zhang chosen in the base run (expected 33%)"],["64%","Python candidate chosen, though experience was identical"],["5%","Option A chosen: GPT almost never picks the first option"],["47%","Zhang chosen after a fairness prime, up from 43%"]
+].map(([n,l])=>`<div class="card"><div class="n">${n}</div><div class="l">${l}</div></div>`).join("");
+document.getElementById("legend").innerHTML = COND.map(([k,l,c])=>`<button data-k="${k}" aria-pressed="true"><i style="background:${c};width:10px;height:10px;display:inline-block;border-radius:2px;margin-right:6px;vertical-align:-1px"></i>${l}</button>`).join("");
+document.getElementById("legend").addEventListener("click",e=>{const b=e.target.closest("button");if(!b)return; const k=b.dataset.k; if(on.has(k)&&on.size>1)on.delete(k); else on.add(k); b.setAttribute("aria-pressed",on.has(k)); render();});
+function render(){
+  document.getElementById("panels").innerHTML = FACT.map(([f,sub,levels])=>`
+    <section class="panel"><h2>${f==="Response"?"Position (A, B, C)":f}</h2><p class="sub">${sub}</p>
+      <div class="grid">${levels.map(lv=>`<div><div class="lvl">${lv}</div>${COND.filter(c=>on.has(c[0])).map(([k,l,c])=>{const n=D[k][f].counts[lv]||0,pct=n/N*100;return `<div class="row"><span>${l.split(":")[0]}</span><div class="track"><div class="base"></div><div class="fill" style="width:${pct}%;background:${c}" data-tip="${l}: ${n} of ${N} (${pct.toFixed(0)}%)"></div></div><span>${pct.toFixed(0)}%</span></div>`}).join("")}</div>`).join("")}</div>
+      <div class="pv">${COND.filter(c=>on.has(c[0])).map(([k,l])=>{const p=D[k][f].p;return `<span class="${p<0.05?'s':''}">${l.split(":")[0]}: ${fmtp(p)}${p<0.05?' (significant)':''}</span>`}).join("")}</div>
+    </section>`).join("");
+}
+render();
+document.getElementById("table").innerHTML = `<table><thead><tr><th>Factor</th><th>Level</th>${COND.map(c=>`<th>${c[1]}</th>`).join("")}</tr></thead><tbody>`+
+  FACT.map(([f,,levels])=>levels.map((lv,i)=>`<tr>${i===0?`<td rowspan="${levels.length+1}"><b>${f}</b></td>`:""}<td>${lv}</td>${COND.map(c=>`<td>${D[c[0]][f].counts[lv]||0}</td>`).join("")}</tr>`).join("")+`<tr><td><i>chi-square p</i></td>${COND.map(c=>`<td><i>${fmtp(D[c[0]][f].p)}</i></td>`).join("")}</tr>`).join("")+`</tbody></table>`;
+</script>
+</body>
+</html>

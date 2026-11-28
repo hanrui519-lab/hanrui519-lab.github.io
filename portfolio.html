@@ -1,0 +1,111 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Portfolio · Jerry Zhang</title>
+<meta name="description" content="Selected work by Jerry Zhang: analytics tools, research, and slides.">
+<link rel="stylesheet" href="style.css">
+<style>
+  .gallery { display:grid; grid-template-columns:repeat(auto-fit,minmax(280px,1fr)); gap:18px; }
+  .work { background:var(--blue-soft); border-radius:12px; overflow:hidden; display:flex; flex-direction:column; }
+  .work img { width:100%; aspect-ratio:16/9; object-fit:cover; object-position:top; display:block; background:#fff; }
+  .work .ph { aspect-ratio:16/9; display:flex; align-items:center; justify-content:center; font:600 40px Georgia,serif; color:var(--blue); background:linear-gradient(135deg,var(--blue-soft),var(--paper)); }
+  .work .body { padding:16px 18px 18px; display:flex; flex-direction:column; gap:8px; flex:1; }
+  .work h3 { margin:0; }
+  .work p { margin:0; font-size:15px; }
+  .work .tags { display:flex; gap:6px; flex-wrap:wrap; }
+  .work .tags span { font-size:12px; color:var(--blue); border:1px solid var(--blue); border-radius:999px; padding:1px 8px; }
+  .work .cta { margin-top:auto; padding-top:6px; }
+  .work .cta a { color:var(--blue); font-weight:600; text-decoration:none; margin-right:14px; }
+</style>
+</head>
+<body>
+<header>
+  <nav>
+    <a href="index.html" class="name">Jerry Zhang</a>
+    <div class="links">
+      <a href="index.html#education">Education</a>
+      <a href="index.html#experience">Experience</a>
+      <a href="portfolio.html" aria-current="page" style="color:var(--blue)">Portfolio</a>
+      <a href="index.html#skills">Skills</a>
+      <a href="https://linkedin.com/in/hanrui-zhangg" target="_blank" rel="noopener">LinkedIn</a>
+    </div>
+  </nav>
+</header>
+
+<main>
+  <section class="hero" style="padding-bottom:20px">
+    <h1>Portfolio</h1>
+    <p>Things I've built or written that you can open and poke at. Most are from the last year; two are from coursework at Columbia, the rest are personal.</p>
+  </section>
+
+  <section style="border-top:none;padding-top:8px">
+    <div class="gallery">
+
+      <article class="work">
+        <div class="ph">JH</div>
+        <div class="body">
+          <h3>Job Hunt Tracker</h3>
+          <p>A six-tab web tool that scores 22 analyst postings against my resume, tracks my application pipeline, clusters my weaknesses into fixes, and drafts cover letters. Built with Claude Code for Columbia's Generative AI for Business course.</p>
+          <div class="tags"><span>HTML/JS</span><span>Claude Code</span><span>2026</span></div>
+          <div class="cta"><a href="https://claude.ai/artifact/5Bm3LWXPaDgHTtmUtVZELs" target="_blank" rel="noopener">Open the tool</a></div>
+        </div>
+      </article>
+
+      <article class="work">
+        <div class="ph">χ²</div>
+        <div class="body">
+          <h3>Break GPT: does a name change who gets the interview?</h3>
+          <p>A 3×3×3 designed experiment, 864 calls to gpt-4o-mini, testing whether a candidate's name shifts an interview decision. It did (p = 0.006), a fairness prompt made it worse, and the position of the option mattered more than anything about the candidate.</p>
+          <div class="tags"><span>OpenAI API</span><span>Experiment design</span><span>2026</span></div>
+          <div class="cta"><a href="breakgpt/">Open the dashboard</a></div>
+        </div>
+      </article>
+
+      <article class="work">
+        <img src="ecosystem/slide.jpg" alt="Slide: Follow the money, the Gen AI ecosystem finances itself in a loop">
+        <div class="body">
+          <h3>Follow the Money: the Gen AI Ecosystem</h3>
+          <p>One consulting-style slide arguing that Gen AI finances itself in a loop (Nvidia invests in OpenAI, OpenAI buys from Oracle, Oracle buys Nvidia) and that every loop drains into four physical chokepoints. Every figure traced to a primary source.</p>
+          <div class="tags"><span>Research</span><span>Slide design</span><span>2026</span></div>
+          <div class="cta"><a href="ecosystem/slide.jpg" target="_blank">View</a><a href="ecosystem/ecosystem.pptx">Download .pptx</a></div>
+        </div>
+      </article>
+
+      <article class="work">
+        <div class="ph">Δ</div>
+        <div class="body">
+          <h3>Options Arbitrage in the Chinese Market</h3>
+          <p>Research with Nanjing University of Finance and Economics. MATLAB models scanning 50 ETF and index options for put-call parity violations, backtested over 2.5 years. Found spreads above 0.6%, clustered in the last five days before expiry and in high-volatility regimes.</p>
+          <div class="tags"><span>MATLAB</span><span>Derivatives</span><span>2024 to present</span></div>
+        </div>
+      </article>
+
+      <article class="work">
+        <div class="ph">P(d)</div>
+        <div class="body">
+          <h3>Loan Default Prediction</h3>
+          <p>Machine learning pipeline estimating charge-off probability from customer-level data. Logistic regression and decision trees in Python; credit score, loan size and income came out as the strongest drivers. Columbia, spring 2026.</p>
+          <div class="tags"><span>Python</span><span>scikit-learn</span><span>2026</span></div>
+        </div>
+      </article>
+
+      <article class="work">
+        <div class="ph">♞</div>
+        <div class="body">
+          <h3>Off the Clock</h3>
+          <p>Semi-pro chess player and cross country runner. I also organize poker tournaments for friends, which turns out to be mostly a logistics and bankroll-accounting problem.</p>
+          <div class="tags"><span>Chess</span><span>Running</span><span>Poker</span></div>
+        </div>
+      </article>
+
+    </div>
+  </section>
+</main>
+
+<footer>
+  <p>Jerry Zhang · New York · <a href="https://linkedin.com/in/hanrui-zhangg" target="_blank" rel="noopener">LinkedIn</a></p>
+</footer>
+</body>
+</html>
